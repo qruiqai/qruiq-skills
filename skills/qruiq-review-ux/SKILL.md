@@ -11,10 +11,11 @@ description: |
   single-entry settings, no visible-label tooltips), desktop density vs mobile
   44px tiering, full-width tables with zero inner vertical scroll and page size
   >=20, right-side detail drawers, one-frame-per-surface (no nested borders),
-  zero thick focus outlines/rings (optional 1px border highlight only), zero
-  system-native UI components, anti-slop visual checks, privacy/i18n rules, and
-  Tailwind/Radix engineering pitfalls. Reports issues with severity and
-  recommended fix — NEVER modifies project source code.
+  OCD-grade layout & pixel alignment (`<=1px` heights, edges, table headers,
+  equal card rows), zero thick focus outlines/rings (optional 1px border
+  highlight only), zero system-native UI components, anti-slop visual checks,
+  privacy/i18n rules, and Tailwind/Radix engineering pitfalls. Reports issues
+  with severity and recommended fix — NEVER modifies project source code.
 
   Triggers: "review UX", "audit interactions", "check UX", "交互审查",
   "优化交互", "交互细节", "UX best practices", "review UI patterns", "检查界面",
@@ -119,7 +120,7 @@ Merge cached results for unchanged files with fresh results for scanned files an
 
 **Severity Levels:**
 - **P0 Critical**: Data loss without confirmation, unguarded unsaved edits on heavy forms, silent mutation error swallowing, exposed actions without auth guard, permanent Radix/overscroll freeze traps, nested-dialog close leaks, full email/config-hidden privacy leaks, `w-fit`/inner-vertical-scroll broken tables or `Page 3 of 1` filter dead ends, hardcoded Chinese strings breaking English UI.
-- **P1 High**: Missing loading/disabled states, no toast feedback, nested borders (`线框套线框`), duplicate labelled primary actions, visible header repeating selected nav name, single-entry Settings dialogs, left-side detail drawers instead of right-side, missing `cursor: pointer` in Tailwind v4, any thick focus outline or ring halo (`outline-2+`, `ring-2`, `ring-3`, `ring-offset-*`, default browser thick focus outline) on any interactive element, ANY system/browser-native UI component (`<select>`, `<datalist>`, native checkbox/radio/date/time/color/range, visible native `<input type="file">` chrome, `<details>`, unstyled `<dialog>`, native `title` tooltips, browser validation bubbles, `window.confirm/alert/prompt`), `DialogContent` missing `grid-cols-1`, flex pane missing `min-w-0`, dead Tailwind `/opacity` or `lib/` classes, WCAG AA contrast failures, error state masquerading as empty state.
+- **P1 High**: Missing loading/disabled states, no toast feedback, nested borders (`线框套线框`), **layout/alignment defects (`>1px` drift: uneven heights or baselines on same-row controls, misaligned left/right rails across header/toolbar/table/footer, `<th>`↔`<td>` column offset, unequal-height sibling cards, accidental wraps on short buttons/dates, double-padded asymmetric gutters, modal-open page shift)**, duplicate labelled primary actions, visible header repeating selected nav name, single-entry Settings dialogs, left-side detail drawers instead of right-side, missing `cursor: pointer` in Tailwind v4, any thick focus outline or ring halo (`outline-2+`, `ring-2`, `ring-3`, `ring-offset-*`, default browser thick focus outline) on any interactive element, ANY system/browser-native UI component (`<select>`, `<datalist>`, native checkbox/radio/date/time/color/range, visible native `<input type="file">` chrome, `<details>`, unstyled `<dialog>`, native `title` tooltips, browser validation bubbles, `window.confirm/alert/prompt`), `DialogContent` missing `grid-cols-1`, flex pane missing `min-w-0`, dead Tailwind `/opacity` or `lib/` classes, WCAG AA contrast failures, error state masquerading as empty state.
 - **P2 Medium**: Missing empty states, pagination missing size selector or `<20` default, missing IME guard or unmounting focused search inputs, tooltips repeating visible labels or using native `title`, missing URL/localStorage state persistence, viewport-only breakpoints ignoring container width, non-natural sorting or `▲▼` chevrons, UTC day grouping, missing dark-mode parity or embedded theme mismatch, AI-slop tells (glassmorphism, oversized radii, gradients, emojis, eyebrow spam).
 - **P3 Low**: Minor spacing off the 4px grid, missing purposeful transitions or `prefers-reduced-motion`, trailing periods/exclamation marks in microcopy, minor icon/size inconsistency, non-`tabular-nums` numeric columns.
 
@@ -183,7 +184,11 @@ Merge cached results for unchanged files with fresh results for scanned files an
 - Semantic links for nav items; contextual sidebar submenus driven by one responsive state flag; collapsed sidebar groups show actionable dots only.
 - Multi-pane workbenches use shared drag-resizable handles (`localStorage` persisted, min main-pane floor, no drag-to-collapse, WAI-ARIA keys).
 
-### L. Desktop Density vs Mobile Touch & Container Responsiveness
+### L. OCD-Grade Layout & Alignment, Desktop Density & Container Responsiveness
+- **Pixel alignment (`<=1px` tolerance)**:
+  - Flag mismatched heights or vertical centers across sibling controls on the same toolbar/form/footer row (inputs, selects, buttons, search, segmented tabs must share exact height and `items-center`).
+  - Flag ragged left/right rails between page header, toolbar, table/cards, and pagination; flag modal header/body/footer horizontal padding mismatch; flag sidebar nav icons lacking a fixed width slot (`w-4 shrink-0`) causing jagged label x-positions.
+  - Flag `<th>` vs `<td>` alignment or padding mismatch; flag grid cards missing `h-full flex flex-col` / `mt-auto` footers (unequal row heights); flag missing `whitespace-nowrap shrink-0` causing awkward wraps on short labels/badges/dates; flag multi-line wrap offset from per-item `ml-*` instead of `gap-*`; flag asymmetrical double-padding or layout shift on modal open/async loading.
 - Desktop (`>760px`): compact Codex-like proportions (`28–36px` sidebar rows, `14–16px` icons, `40px` single-row toolbar, uniform `36–40px` control heights) — flag over-inflated loose rows.
 - Mobile (`<=760px`): `>=44x44px` tap targets, `>=16px` inputs (no iOS zoom), `dvh` instead of `vh`, `env(safe-area-inset-bottom)`, zero horizontal overflow.
 - Flag viewport-only breakpoints where opening a sidebar or inspector crushes main content (use Container Queries).

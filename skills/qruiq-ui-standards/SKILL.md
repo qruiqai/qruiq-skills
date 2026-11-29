@@ -16,7 +16,10 @@ allowed-tools:
 > were explicitly overridden: inner table vertical scroll, any thick focus
 > outlines/rings (optional 1px border highlight only), any system/browser-native
 > UI components, glassmorphism/large radii on SaaS workbenches, and
-> HeroUI/shadcn-only restriction on existing repos).
+> HeroUI/shadcn-only restriction on existing repos). Also enforces **OCD-grade
+> layout & pixel alignment (`<=1px`)** across implementation and refactoring,
+> and **headless-only browser verification** (never open or disturb the user's
+> visible browser).
 
 ## Mandatory Action
 
