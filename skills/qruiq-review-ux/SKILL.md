@@ -11,9 +11,10 @@ description: |
   single-entry settings, no visible-label tooltips), desktop density vs mobile
   44px tiering, full-width tables with zero inner vertical scroll and page size
   >=20, right-side detail drawers, one-frame-per-surface (no nested borders),
-  anti-slop visual checks, privacy/i18n rules, and Tailwind/Radix engineering
-  pitfalls. Reports issues with severity and recommended fix — NEVER modifies
-  project source code.
+  zero thick focus outlines/rings (optional 1px border highlight only), zero
+  system-native UI components, anti-slop visual checks, privacy/i18n rules, and
+  Tailwind/Radix engineering pitfalls. Reports issues with severity and
+  recommended fix — NEVER modifies project source code.
 
   Triggers: "review UX", "audit interactions", "check UX", "交互审查",
   "优化交互", "交互细节", "UX best practices", "review UI patterns", "检查界面",
@@ -47,7 +48,7 @@ allowed-tools:
 
 Inspect `package.json`, `components/ui/`, and native project markers (`Package.swift`, `electron/`, `src-tauri/`) to identify the existing UI stack:
 - HeroUI (`@heroui/react`), shadcn/ui (`@radix-ui/*` + `components/ui/`), AntD, MUI, Fluent, Primer, native SwiftUI/AppKit, Electron/custom CSS, or plain Tailwind.
-- Never penalize an existing repo for using its established framework; flag ONLY mixing a second competing primitive library or bypassing the detected library with raw native HTML controls.
+- Never penalize an existing repo for using its established framework; flag mixing a second competing primitive library AND flag ANY raw system/browser-native UI control unconditionally.
 
 ### 1. Determine Scan Scope (Incremental vs Full)
 
@@ -118,7 +119,7 @@ Merge cached results for unchanged files with fresh results for scanned files an
 
 **Severity Levels:**
 - **P0 Critical**: Data loss without confirmation, unguarded unsaved edits on heavy forms, silent mutation error swallowing, exposed actions without auth guard, permanent Radix/overscroll freeze traps, nested-dialog close leaks, full email/config-hidden privacy leaks, `w-fit`/inner-vertical-scroll broken tables or `Page 3 of 1` filter dead ends, hardcoded Chinese strings breaking English UI.
-- **P1 High**: Missing loading/disabled states, no toast feedback, nested borders (`线框套线框`), duplicate labelled primary actions, visible header repeating selected nav name, single-entry Settings dialogs, left-side detail drawers instead of right-side, missing `cursor: pointer` in Tailwind v4, fat `ring-3` focus halos on inputs, native HTML interactive controls bypassing library, `DialogContent` missing `grid-cols-1`, flex pane missing `min-w-0`, dead Tailwind `/opacity` or `lib/` classes, WCAG AA contrast failures, error state masquerading as empty state.
+- **P1 High**: Missing loading/disabled states, no toast feedback, nested borders (`线框套线框`), duplicate labelled primary actions, visible header repeating selected nav name, single-entry Settings dialogs, left-side detail drawers instead of right-side, missing `cursor: pointer` in Tailwind v4, any thick focus outline or ring halo (`outline-2+`, `ring-2`, `ring-3`, `ring-offset-*`, default browser thick focus outline) on any interactive element, ANY system/browser-native UI component (`<select>`, `<datalist>`, native checkbox/radio/date/time/color/range, visible native `<input type="file">` chrome, `<details>`, unstyled `<dialog>`, native `title` tooltips, browser validation bubbles, `window.confirm/alert/prompt`), `DialogContent` missing `grid-cols-1`, flex pane missing `min-w-0`, dead Tailwind `/opacity` or `lib/` classes, WCAG AA contrast failures, error state masquerading as empty state.
 - **P2 Medium**: Missing empty states, pagination missing size selector or `<20` default, missing IME guard or unmounting focused search inputs, tooltips repeating visible labels or using native `title`, missing URL/localStorage state persistence, viewport-only breakpoints ignoring container width, non-natural sorting or `▲▼` chevrons, UTC day grouping, missing dark-mode parity or embedded theme mismatch, AI-slop tells (glassmorphism, oversized radii, gradients, emojis, eyebrow spam).
 - **P3 Low**: Minor spacing off the 4px grid, missing purposeful transitions or `prefers-reduced-motion`, trailing periods/exclamation marks in microcopy, minor icon/size inconsistency, non-`tabular-nums` numeric columns.
 
@@ -147,7 +148,7 @@ Merge cached results for unchanged files with fresh results for scanned files an
 - Inline blur-saved fields echo immediately without requiring refresh; never fake success before server acknowledgement on critical writes.
 
 ### E. Forms, Focus & Save Semantics
-- **Input focus**: text inputs, textareas, selects, comboboxes use **1px border-color highlight only** (flag fat `focus-visible:ring-3` halos on fields); keep visible focus rings on buttons/checkboxes/switches/tabs.
+- **Focus styling (no thick focus outlines/rings anywhere)**: flag ANY thick focus outline or ring halo (`outline-2+`, `ring-2`, `ring-3`, `ring-offset-*`, default browser thick focus outline) across ALL interactive elements (inputs, textareas, selects, buttons, tabs, checkboxes, switches, links, cards, rows). Only a crisp **1px border highlight** (when needed, e.g. `focus-visible:border-ring` / `aria-invalid:border-destructive`) is acceptable.
 - **Save split**: low-risk single fields blur-save (no Save checkmark button); heavy docs/compound settings/permissions use explicit Submit + full-path unsaved-change guard (switch object, switch tab, close, back).
 - Label above input (no placeholder-as-label); inline field-tagged errors directly below field (`aria-invalid`, scrolled into view on narrow screens); preserve user inputs/attachments on error; OTP uses small per-digit boxes with paste support.
 
@@ -214,8 +215,8 @@ Merge cached results for unchanged files with fresh results for scanned files an
 - **Detail inspection uses Right-Side Drawer** (flag left-side detail drawers); URL-backed selection, Prev/Next, preserves dirty host forms.
 - Modal bounds: `max-h-[min(85dvh,calc(100vh-8rem))] overflow-clip` with `shrink-0` header/footer; no arbitrary `max-w-[75ch]` dead void inside wide modals; complex settings use fixed-height two-pane rail (`1120px`) with **parent-off disabling (not hiding) child controls**; no stacked peer dialogs; 4-tier z-index contract (`1000/1001` -> `1010` -> `1090` -> `1100/1101`).
 
-### R. Native Element Avoidance & Single-Kit Discipline
-- Flag native `<select>`, `<input type="checkbox|radio|date">`, `<details>`, `<dialog>`, `window.confirm/alert/prompt` when the detected UI library provides equivalents.
+### R. Zero System-Native Components & Single-Kit Discipline
+- **Unconditionally flag ANY system/browser-native UI component** (even in projects without HeroUI/shadcn — styled custom or headless components must be used instead): `<select>`, `<optgroup>`, `<datalist>`, `<input type="checkbox|radio|date|time|datetime-local|month|week|color|range">`, visible native `<input type="file">` chrome (must be `sr-only` behind a styled trigger/dropzone), `<details>`/`<summary>`, unstyled `<dialog>`, native HTML `title` tooltips, browser validation popups (missing `noValidate`), and `window.confirm/alert/prompt`.
 - Flag importing a second competing UI primitive library in the same repo.
 
 ### S. Detected-Framework Best Practices

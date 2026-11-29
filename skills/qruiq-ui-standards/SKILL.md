@@ -13,9 +13,10 @@ allowed-tools:
 
 > **This skill has been superseded by `saas-ui-standards` (2026-11-29).**
 > Do NOT follow legacy May 2026 rules from older versions of this file (several
-> were explicitly overridden: inner table vertical scroll, fat input focus
-> rings, glassmorphism/large radii on SaaS workbenches, and HeroUI/shadcn-only
-> restriction on existing repos).
+> were explicitly overridden: inner table vertical scroll, any thick focus
+> outlines/rings (optional 1px border highlight only), any system/browser-native
+> UI components, glassmorphism/large radii on SaaS workbenches, and
+> HeroUI/shadcn-only restriction on existing repos).
 
 ## Mandatory Action
 
