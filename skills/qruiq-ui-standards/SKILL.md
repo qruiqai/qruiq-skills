@@ -11,15 +11,17 @@ allowed-tools:
 
 # qruiq-ui-standards (Superseded by `saas-ui-standards`)
 
-> **This skill has been superseded by `saas-ui-standards` (2026-11-29).**
-> Do NOT follow legacy May 2026 rules from older versions of this file (several
-> were explicitly overridden: inner table vertical scroll, any thick focus
-> outlines/rings (optional 1px border highlight only), any system/browser-native
-> UI components, glassmorphism/large radii on SaaS workbenches, and
-> HeroUI/shadcn-only restriction on existing repos). Also enforces **OCD-grade
-> layout & pixel alignment (`<=1px`)** across implementation and refactoring,
-> and **headless-only browser verification** (never open or disturb the user's
-> visible browser).
+> **This skill has been superseded by `saas-ui-standards` (2026-11-30).**
+> Do NOT follow legacy May 2026 rules from older versions of this file.
+> Canonical rules enforce: **primary list/table pages = list-region-only scroll +
+> bottom-pinned pagination** (with `w-full`, selectable page size `>=20`, and
+> zero double-nested vertical scrollbars), **silky zero-flicker interactive
+> animations** (no close blink, no refetch empty/skeleton flash, no `transition-all`),
+> zero thick focus outlines/rings (optional 1px border highlight only), zero
+> system/browser-native UI components, **OCD-grade layout & pixel alignment
+> (`<=1px`)** across implementation and refactoring, **headless-only browser
+> verification** (never open or disturb the user's visible browser), and
+> auto-detecting existing UI frameworks.
 
 ## Mandatory Action
 

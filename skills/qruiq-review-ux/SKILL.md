@@ -9,11 +9,12 @@ description: |
   separation, keyboard a11y, error boundaries, purposeful motion,
   anti-redundancy chrome (one primary button, no repeated nav titles, no
   single-entry settings, no visible-label tooltips), desktop density vs mobile
-  44px tiering, full-width tables with zero inner vertical scroll and page size
-  >=20, right-side detail drawers, one-frame-per-surface (no nested borders),
+  44px tiering, full-width tables/lists (list-region scroll + pinned bottom
+  pagination on primary list pages, zero nested vertical scroll, page size
+  >=20), right-side detail drawers, one-frame-per-surface (no nested borders),
   OCD-grade layout & pixel alignment (`<=1px` heights, edges, table headers,
-  equal card rows), zero thick focus outlines/rings (optional 1px border
-  highlight only), zero system-native UI components, anti-slop visual checks,
+  equal card rows), silky zero-flicker animations, zero thick focus
+  outlines/rings (optional 1px border highlight only), zero system-native UI components, anti-slop visual checks,
   privacy/i18n rules, and Tailwind/Radix engineering pitfalls. Reports issues
   with severity and recommended fix — NEVER modifies project source code.
 
@@ -119,8 +120,8 @@ Merge cached results for unchanged files with fresh results for scanned files an
 ```
 
 **Severity Levels:**
-- **P0 Critical**: Data loss without confirmation, unguarded unsaved edits on heavy forms, silent mutation error swallowing, exposed actions without auth guard, permanent Radix/overscroll freeze traps, nested-dialog close leaks, full email/config-hidden privacy leaks, `w-fit`/inner-vertical-scroll broken tables or `Page 3 of 1` filter dead ends, hardcoded Chinese strings breaking English UI.
-- **P1 High**: Missing loading/disabled states, no toast feedback, nested borders (`线框套线框`), **layout/alignment defects (`>1px` drift: uneven heights or baselines on same-row controls, misaligned left/right rails across header/toolbar/table/footer, `<th>`↔`<td>` column offset, unequal-height sibling cards, accidental wraps on short buttons/dates, double-padded asymmetric gutters, modal-open page shift)**, duplicate labelled primary actions, visible header repeating selected nav name, single-entry Settings dialogs, left-side detail drawers instead of right-side, missing `cursor: pointer` in Tailwind v4, any thick focus outline or ring halo (`outline-2+`, `ring-2`, `ring-3`, `ring-offset-*`, default browser thick focus outline) on any interactive element, ANY system/browser-native UI component (`<select>`, `<datalist>`, native checkbox/radio/date/time/color/range, visible native `<input type="file">` chrome, `<details>`, unstyled `<dialog>`, native `title` tooltips, browser validation bubbles, `window.confirm/alert/prompt`), `DialogContent` missing `grid-cols-1`, flex pane missing `min-w-0`, dead Tailwind `/opacity` or `lib/` classes, WCAG AA contrast failures, error state masquerading as empty state.
+- **P0 Critical**: Data loss without confirmation, unguarded unsaved edits on heavy forms, silent mutation error swallowing, exposed actions without auth guard, permanent Radix/overscroll freeze traps, nested-dialog close leaks, full email/config-hidden privacy leaks, `w-fit` tables, double-nested vertical scrollbars, or `Page 3 of 1` filter dead ends, hardcoded Chinese strings breaking English UI.
+- **P1 High**: Missing loading/disabled states, no toast feedback, nested borders (`线框套线框`), **layout/alignment defects (`>1px` drift: uneven heights or baselines on same-row controls, misaligned left/right rails across header/toolbar/table/footer, `<th>`↔`<td>` column offset, unequal-height sibling cards, accidental wraps on short buttons/dates, double-padded asymmetric gutters, modal-open page shift)**, **primary list/table pages scrolling pagination off-screen instead of locking scroll to the list region with bottom-pinned pagination**, **flickering/flashing interactive animations (modal close double-blink, empty/skeleton flash on paging or filtering, hover layout jitter, `transition-all` mount flash, `(0,0)` popover jump)**, duplicate labelled primary actions, visible header repeating selected nav name, single-entry Settings dialogs, left-side detail drawers instead of right-side, missing `cursor: pointer` in Tailwind v4, any thick focus outline or ring halo (`outline-2+`, `ring-2`, `ring-3`, `ring-offset-*`, default browser thick focus outline) on any interactive element, ANY system/browser-native UI component (`<select>`, `<datalist>`, native checkbox/radio/date/time/color/range, visible native `<input type="file">` chrome, `<details>`, unstyled `<dialog>`, native `title` tooltips, browser validation bubbles, `window.confirm/alert/prompt`), `DialogContent` missing `grid-cols-1`, flex pane missing `min-w-0`, dead Tailwind `/opacity` or `lib/` classes, WCAG AA contrast failures, error state masquerading as empty state.
 - **P2 Medium**: Missing empty states, pagination missing size selector or `<20` default, missing IME guard or unmounting focused search inputs, tooltips repeating visible labels or using native `title`, missing URL/localStorage state persistence, viewport-only breakpoints ignoring container width, non-natural sorting or `▲▼` chevrons, UTC day grouping, missing dark-mode parity or embedded theme mismatch, AI-slop tells (glassmorphism, oversized radii, gradients, emojis, eyebrow spam).
 - **P3 Low**: Minor spacing off the 4px grid, missing purposeful transitions or `prefers-reduced-motion`, trailing periods/exclamation marks in microcopy, minor icon/size inconsistency, non-`tabular-nums` numeric columns.
 
@@ -167,8 +168,9 @@ Merge cached results for unchanged files with fresh results for scanned files an
 - Route-level error boundaries (`error.tsx`) + local boundaries for dynamic/third-party panels; never expose stack traces.
 - Global modal hosts imported statically (flag `next/dynamic` lazy modal hosts that 404 after deploys).
 
-### I. Purposeful Transitions & Motion
-- Explicit transitions only (`transition-colors`, `transition-[transform,opacity]`); flag `transition-all` and animated layout properties (`width`, `height`, `margin`).
+### I. Silky, Zero-Flicker Transitions & Motion
+- Explicit GPU-composited transitions only (`transition-colors`, `transition-opacity`, `transition-[transform,opacity]`, 120–200ms with unified easing); flag `transition-all` (causes mount/layout flashes) and animated layout properties (`width`, `height`, `margin`).
+- **Zero flicker/flash**: flag conditional dialog unmounting (`{open && <Dialog open={open}>}`), missing `lastContent` ref on closing dialogs, heavy `backdrop-blur` scrims flashing on close, pagination/filter/tab refetches flashing blank/empty/skeleton instead of keeping previous rows visible, hover geometry shifts (border/font-weight/icon mount jitter), and `(0,0)` popover first-frame jumps.
 - Flag meaningless looping/bouncy motion (`animate-pulse` on non-live items, `hover:scale` on cards, decorative card tilt); respect `prefers-reduced-motion`.
 
 ### J. Anti-Redundancy Chrome & Progressive Disclosure
@@ -209,10 +211,11 @@ Merge cached results for unchanged files with fresh results for scanned files an
 - **Email privacy**: person-label email displays show username only (`@` prefix) everywhere outside Super Admin user review.
 - **i18n**: English default, zero hardcoded Chinese in JSX, whole-tree `en`/`zh` key parity, safe function replacer for `$` placeholders.
 
-### P. Data Table & Pagination UX
+### P. Data Table, List-Region Scroll & Bottom-Pinned Pagination UX
 - **Tables MUST be `w-full`** — flag `w-fit` tables leaving right-side void.
-- **Zero nested vertical scroll** — flag `max-h-* overflow-auto` / `overflow-y-auto` wrapping tables inside an already-scrolling page or dialog. Allow `overflow-x-auto` only, with primary text column `w-full max-w-0 min-w-[...]`, `whitespace-nowrap` short headers, `sticky left-0` primary / `sticky right-0` actions when wide, and `scrollIntoView` on page change.
-- **Pagination**: must support selectable page size and default `>=20`; flag fixed small sizes or missing total/position.
+- **Primary list/table pages**: workspace pane must lock to viewport height (`flex flex-col min-h-0 overflow-hidden`) so **only the list/table region scrolls** (`flex-1 min-h-0 overflow-auto`, sticky `<thead>`), header/toolbar stays fixed at top, and **pagination (and bulk bar) stays pinned at the bottom** (`shrink-0 border-t`) — flag list pages where pagination scrolls off-screen.
+- **Embedded tables inside multi-section scrolling pages/dialogs**: flag double-nested vertical scrollbars (`max-h-* overflow-y-auto` inside an already-scrolling outer container); allow `overflow-x-auto` only, with primary text column `w-full max-w-0 min-w-[...]`, `whitespace-nowrap` short headers, `sticky left-0` primary / `sticky right-0` actions when wide, and scroll-to-top on page change.
+- **Pagination**: must support selectable page size and default `>=20`; flag fixed small sizes, missing total/position, or refetches that flash empty/skeleton instead of keeping previous rows visible.
 - Fixed column definitions across rows; leading-column bulk checkboxes; single Lucide `ArrowUp`/`ArrowDown` sort indicator (flag `▲▼`); natural numeric sorting; `tabular-nums` on numbers; local-timezone date dividers (flag UTC day splitting).
 
 ### Q. Overlays: Unified Modals & Right-Side Detail Drawers
